@@ -1,0 +1,27 @@
+[tools]
+fnox = "latest"
+node = "lts"
+uv = "latest"
+yarn = "1"
+"pypi:pebble-tool" = "latest"
+
+[tasks.install]
+description = "Install Node dependencies"
+run = "yarn install"
+
+[tasks.install-pebble-sdk]
+description = "Install the Pebble SDK if not already active"
+run = "pebble sdk include-path basalt >/dev/null 2>&1 || pebble sdk install latest"
+
+[tasks.build-plugin]
+description = "Bundle the JS plugin with WMATA_API_KEY from fnox"
+run = "fnox exec -- node scripts/build-plugin.mjs"
+
+[tasks.test]
+description = "Run plugin unit tests"
+run = "yarn test"
+
+[tasks.build]
+description = "Build the plugin and package the .pbw watchapp"
+depends = ["install-pebble-sdk"]
+run = "fnox exec -- yarn build"

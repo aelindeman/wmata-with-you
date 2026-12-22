@@ -1,0 +1,8 @@
+node_modules/
+build/
+dist/
+src/plugin/index.js
+fnox.local.toml
+.DS_Store
+._*
+.lock-*_build

@@ -1,0 +1,133 @@
+{
+  "name": "wmata-pebble",
+  "author": "Alex Lindeman",
+  "version": "0.1.0",
+  "keywords": ["pebble-app"],
+  "private": true,
+  "license": "Apache-2.0",
+  "scripts": {
+    "build:plugin": "node scripts/build-plugin.mjs",
+    "test": "node scripts/build-plugin.mjs --test && node --test test/*.test.cjs",
+    "build": "node scripts/build-plugin.mjs && python3 scripts/pack-plugin-pbw.py ."
+  },
+  "devDependencies": {
+    "@aelindeman/wmata-api": "file:../wmata-api",
+    "esbuild": "^0.25.0"
+  },
+  "pebble": {
+    "displayName": "DC Metro",
+    "uuid": "2fdcdb71-d13c-4dbf-9063-bc41e5424327",
+    "sdkVersion": "3",
+    "manifestVersion": 2,
+    "enableMultiJS": true,
+    "targetPlatforms": ["basalt", "chalk", "diorite", "emery", "flint", "gabbro"],
+    "watchapp": {
+      "watchface": false
+    },
+    "usesPermissions": [
+      {
+        "name": "Location",
+        "reason": "To find the Metro stations near you",
+        "required": true
+      },
+      {
+        "name": "Internet",
+        "parameters": {
+          "domains": ["api.wmata.com"]
+        },
+        "reason": "To get live train times and alerts from WMATA",
+        "required": true
+      }
+    ],
+    "messageKeys": [
+      "INDEX",
+      "TOTAL",
+      "ROWS",
+      "STATUS",
+      "TEXT_SIZE",
+      "AGE",
+      "LOC_AGE",
+      "LOCATING",
+      "DETAIL",
+      "DETAIL_LIST",
+      "OPEN_URL",
+      "A_INDEX",
+      "A_TOTAL",
+      "A_STATION",
+      "A_ROUTES",
+      "A_TITLE",
+      "A_TEXT",
+      "A_KIND"
+    ],
+    "resources": {
+      "media": [
+        {
+          "type": "bitmap",
+          "name": "MENU_ICON",
+          "file": "images/menu_icon.png",
+          "menuIcon": true
+        }
+      ]
+    },
+    "plugin": {
+      "description": "Live DC Metro departures from the stations near the phone (an entrance within 800 m, else just the nearest; at most 5), using the WMATA API. Transfer stations like Metro Center, Gallery Pl-Chinatown, L'Enfant Plaza, and Fort Totten are grouped as one station. One instance per station, line and destination, nearest station first: line code, destination, station, distance and walk time to the nearest entrance (none within 150 m of a platform), next departures, upcoming train car counts and statuses, and timestamps. Alerts are a second item for active WMATA rail delays and advisories on nearby lines. Station info is a third item with today's hours, station entrances, and elevator/escalator outages.",
+      "script": "src/plugin/index.js",
+      "sources": [
+        {
+          "category": "transit",
+          "items": ["departures"],
+          "properties": {
+            "name": ["longText"],
+            "route": ["shortText"],
+            "direction": ["longText"],
+            "station": ["longText"],
+            "distance": ["numericValue", "shortText"],
+            "walk_time": ["numericValue", "shortText"],
+            "next_departure": ["timestamp", "shortText"],
+            "departures": ["series.timestamp", "series.shortText"],
+            "upcoming_trains": ["series.shortText"],
+            "updated": ["timestamp"],
+            "located": ["timestamp"],
+            "locating": ["boolean"]
+          },
+          "supportsMultiple": true,
+          "callerPermissions": ["Location"],
+          "suggestedRefreshIntervalSec": 30
+        },
+        {
+          "category": "transit",
+          "items": ["alert"],
+          "properties": {
+            "name": ["longText"],
+            "station": ["longText"],
+            "routes": ["shortText", "longText"],
+            "title": ["longText"],
+            "text": ["longText"],
+            "planned": ["boolean"],
+            "start": ["timestamp"]
+          },
+          "supportsMultiple": true,
+          "callerPermissions": ["Location"],
+          "suggestedRefreshIntervalSec": 60
+        },
+        {
+          "category": "transit",
+          "items": ["station_info"],
+          "properties": {
+            "name": ["longText"],
+            "station": ["longText"],
+            "station_codes": ["shortText"],
+            "entrances": ["series.shortText", "series.longText"],
+            "hours": ["longText"],
+            "outages": ["series.shortText", "series.longText"]
+          },
+          "supportsMultiple": true,
+          "callerPermissions": ["Location"],
+          "suggestedRefreshIntervalSec": 300
+        }
+      ],
+      "actions": []
+    },
+    "configPage": "src/config.html"
+  }
+}
