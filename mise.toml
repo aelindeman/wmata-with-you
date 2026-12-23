@@ -40,7 +40,7 @@ sources = ["src/**/*"]
 description = "Build the plugin and package the .pbw watchapp"
 depends = ["install-pebble-sdk", "build-plugin"]
 run = "yarn run build"
-sources = ["package.json", "resources", "scripts", "src"]
+sources = ["package.json", "resources/**/*", "scripts/**/*", "src/**/*"]
 outputs = ["build"]
 
 [tasks.emulator]
@@ -68,4 +68,4 @@ run = "pebble install ${usage_cloudpebble:+--cloudpebble} ${usage_phone:+--phone
 sources = ["build/*.pbw"]
 
 [tasks.clean]
-run = "rm -rf build/ src/plugin/index.js"
+run = "rm -rf build src/plugin/index.js"
