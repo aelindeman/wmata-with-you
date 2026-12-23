@@ -7,3 +7,6 @@ fnox.local.toml
 ._*
 .husky/_/
 .lock-*_build
+.pnp.cjs
+.pnp.loader.mjs
+.yarn/

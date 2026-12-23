@@ -2,8 +2,7 @@
 dprint = "latest"
 fnox = "latest"
 node = "lts"
-uv = "latest"
-yarn = "1"
+yarn = "4"
 "pypi:pebble-tool" = "latest"
 
 [tasks.install]
