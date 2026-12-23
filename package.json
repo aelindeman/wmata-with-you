@@ -5,6 +5,7 @@
   "private": true,
   "license": "Apache-2.0",
   "scripts": {
+    "prepare": "husky",
     "build": "$npm_execpath run build:plugin && python3 scripts/pack-plugin-pbw.py .",
     "build:plugin": "node scripts/build-plugin.mjs",
     "test": "$npm_execpath run build:plugin && mocha 'test/**/*'"
@@ -12,6 +13,7 @@
   "devDependencies": {
     "@aelindeman/wmata-api": "file:../wmata-api",
     "esbuild": "^0.25.0",
+    "husky": "^9.1.0",
     "mocha": "^12.0.0"
   },
   "pebble": {
@@ -20,7 +22,14 @@
     "sdkVersion": "3",
     "manifestVersion": 2,
     "enableMultiJS": true,
-    "targetPlatforms": ["basalt", "chalk", "diorite", "emery", "flint", "gabbro"],
+    "targetPlatforms": [
+      "basalt",
+      "chalk",
+      "diorite",
+      "emery",
+      "flint",
+      "gabbro"
+    ],
     "watchapp": {
       "watchface": false
     },
@@ -33,7 +42,9 @@
       {
         "name": "Internet",
         "parameters": {
-          "domains": ["api.wmata.com"]
+          "domains": [
+            "api.wmata.com"
+          ]
         },
         "reason": "To get live train times and alerts from WMATA",
         "required": true
@@ -74,54 +85,122 @@
       "sources": [
         {
           "category": "transit",
-          "items": ["departures"],
+          "items": [
+            "departures"
+          ],
           "properties": {
-            "name": ["longText"],
-            "route": ["shortText"],
-            "direction": ["longText"],
-            "station": ["longText"],
-            "distance": ["numericValue", "shortText"],
-            "walk_time": ["numericValue", "shortText"],
-            "next_departure": ["timestamp", "shortText"],
-            "departures": ["series.timestamp", "series.shortText"],
-            "upcoming_trains": ["series.shortText"],
-            "updated": ["timestamp"],
-            "located": ["timestamp"],
-            "locating": ["boolean"]
+            "name": [
+              "longText"
+            ],
+            "route": [
+              "shortText"
+            ],
+            "direction": [
+              "longText"
+            ],
+            "station": [
+              "longText"
+            ],
+            "distance": [
+              "numericValue",
+              "shortText"
+            ],
+            "walk_time": [
+              "numericValue",
+              "shortText"
+            ],
+            "next_departure": [
+              "timestamp",
+              "shortText"
+            ],
+            "departures": [
+              "series.timestamp",
+              "series.shortText"
+            ],
+            "upcoming_trains": [
+              "series.shortText"
+            ],
+            "updated": [
+              "timestamp"
+            ],
+            "located": [
+              "timestamp"
+            ],
+            "locating": [
+              "boolean"
+            ]
           },
           "supportsMultiple": true,
-          "callerPermissions": ["Location"],
+          "callerPermissions": [
+            "Location"
+          ],
           "suggestedRefreshIntervalSec": 30
         },
         {
           "category": "transit",
-          "items": ["alert"],
+          "items": [
+            "alert"
+          ],
           "properties": {
-            "name": ["longText"],
-            "station": ["longText"],
-            "routes": ["shortText", "longText"],
-            "title": ["longText"],
-            "text": ["longText"],
-            "planned": ["boolean"],
-            "start": ["timestamp"]
+            "name": [
+              "longText"
+            ],
+            "station": [
+              "longText"
+            ],
+            "routes": [
+              "shortText",
+              "longText"
+            ],
+            "title": [
+              "longText"
+            ],
+            "text": [
+              "longText"
+            ],
+            "planned": [
+              "boolean"
+            ],
+            "start": [
+              "timestamp"
+            ]
           },
           "supportsMultiple": true,
-          "callerPermissions": ["Location"],
+          "callerPermissions": [
+            "Location"
+          ],
           "suggestedRefreshIntervalSec": 60
         },
         {
           "category": "transit",
-          "items": ["station_info"],
+          "items": [
+            "station_info"
+          ],
           "properties": {
-            "name": ["longText"],
-            "station": ["longText"],
-            "station_codes": ["shortText"],
-            "entrances": ["series.shortText"],
-            "hours": ["longText"],
-            "outages": ["series.shortText", "series.longText"]
+            "name": [
+              "longText"
+            ],
+            "station": [
+              "longText"
+            ],
+            "station_codes": [
+              "shortText"
+            ],
+            "entrances": [
+              "series.shortText"
+            ],
+            "hours": [
+              "longText"
+            ],
+            "outages": [
+              "series.shortText",
+              "series.longText"
+            ]
           },
           "supportsMultiple": true,
-          "callerPermissions": ["Location"],
+          "callerPermissions": [
+            "Location"
+          ],
           "suggestedRefreshIntervalSec": 300
         }
       ],

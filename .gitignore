@@ -5,4 +5,5 @@ src/plugin/index.js
 fnox.local.toml
 .DS_Store
 ._*
+.husky/_/
 .lock-*_build

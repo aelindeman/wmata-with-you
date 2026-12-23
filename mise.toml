@@ -1,4 +1,5 @@
 [tools]
+dprint = "latest"
 fnox = "latest"
 node = "lts"
 uv = "latest"
@@ -7,7 +8,7 @@ yarn = "1"
 
 [tasks.install]
 description = "Install Node dependencies"
-run = "yarn install"
+run = "yarn install && yarn prepare"
 
 [tasks.install-pebble-sdk]
 description = "Install the Pebble SDK if not already active"
