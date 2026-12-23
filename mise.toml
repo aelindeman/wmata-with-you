@@ -1,32 +1,45 @@
+[settings]
+experimental = true
+
 [tools]
 dprint = "latest"
 fnox = "latest"
 node = "lts"
 yarn = "4"
+"npm:esbuild" = "latest"
 "pypi:pebble-tool" = "latest"
+
+[secrets.fnox]
 
 [tasks.install]
 description = "Install Node dependencies"
-run = "yarn install && yarn prepare"
+run = "yarn install && yarn run prepare"
+sources = ["package.json", "yarn.lock"]
+outputs = [".yarn"]
 
 [tasks.install-pebble-sdk]
 description = "Install the Pebble SDK if not already active"
 run = "pebble sdk include-path basalt >/dev/null 2>&1 || pebble sdk install latest"
+sources = ["package.json", "scripts/pack-plugin-pbw.py", "wscript"]
 
 [tasks.build-plugin]
 description = "Bundle the JS plugin"
-run = "fnox exec -- yarn run build:plugin"
+secrets = ["WMATA_API_KEY"]
+interactive = false
+run = "scripts/build-plugin.sh"
+sources = ["src/plugin/*.ts", "scripts/build-plugin.sh"]
 outputs = ["src/plugin/index.js"]
 
 [tasks.test]
 description = "Run plugin unit tests"
 depends = ["build-plugin"]
-run = "yarn test"
+run = "yarn run test"
+sources = ["src/**/*"]
 
 [tasks.build]
 description = "Build the plugin and package the .pbw watchapp"
 depends = ["install-pebble-sdk", "build-plugin"]
-run = "fnox exec -- yarn run build"
+run = "yarn run build"
 sources = ["package.json", "resources", "scripts", "src"]
 outputs = ["build"]
 
@@ -39,6 +52,7 @@ run = [
   "pebble emu-set-location 38.898 -77.021 --emulator ${usage_platform}",
   "pebble install --platform ${usage_platform} --emulator ${usage_platform} --pypkjs --logs",
 ]
+sources = ["build/*.pbw"]
 
 [tasks.sideload]
 depends = ["build"]
@@ -51,6 +65,7 @@ group "how" required=#true {
 }
 '''
 run = "pebble install ${usage_cloudpebble:+--cloudpebble} ${usage_phone:+--phone ${usage_phone}}"
+sources = ["build/*.pbw"]
 
 [tasks.clean]
 run = "rm -rf build/ src/plugin/index.js"

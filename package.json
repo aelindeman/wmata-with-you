@@ -6,13 +6,12 @@
   "license": "Apache-2.0",
   "scripts": {
     "prepare": "husky",
-    "build": "$npm_execpath run build:plugin && python3 scripts/pack-plugin-pbw.py .",
-    "build:plugin": "node scripts/build-plugin.mjs",
-    "test": "WMATA_API_KEY=test $npm_execpath run build:plugin && mocha 'test/**/*'"
+    "build": "python3 scripts/pack-plugin-pbw.py .",
+    "build:plugin": "./scripts/build-plugin.sh",
+    "test": "mocha 'test/**/*'"
   },
   "devDependencies": {
     "@aelindeman/wmata-api": "file:../wmata-api",
-    "esbuild": "^0.25.0",
     "husky": "^9.1.0",
     "mocha": "^12.0.0"
   },
