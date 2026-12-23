@@ -1,7 +1,7 @@
 import { build } from "esbuild";
 
 await build({
-  entryPoints: ["src/plugin/main.ts"],
+  entryPoints: ["src/plugin/index.ts"],
   outfile: "src/plugin/index.js",
   bundle: true,
   format: "iife",

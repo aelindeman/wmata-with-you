@@ -63,24 +63,20 @@ const DIRECTORY_CACHE_KEY = "wmata_directory_v2";
 const DIRECTORY_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const PREDICTIONS_CACHE_KEY = "wmata_predictions";
 const INCIDENTS_CACHE_KEY = "wmata_incidents";
+const REFRESH_MS = 60 * 1000;
+const HORIZON_MIN = 60;
 const INCIDENTS_REFRESH_MS = 5 * 60 * 1000;
 const CACHE_SLACK_MS = 5 * 1000;
 
 interface Settings {
-  refreshSec: number;
   missedTrains: string;
-  horizonMin: number;
   walkMPerMin: number;
-  alerts: string;
   textSize: string;
 }
 
 const DEFAULT_SETTINGS: Settings = {
-  refreshSec: 60,
   missedTrains: "bracket",
-  horizonMin: 30,
   walkMPerMin: 80,
-  alerts: "all",
   textSize: "watch",
 };
 
@@ -448,7 +444,7 @@ function predictionsFor(stations: GroupedStation[]): Promise<PredictionsCache> {
   const allCodes = unique(stations.reduce<string[]>((acc, s) => acc.concat(s.codes), [])).sort();
   const key = allCodes.join(",");
   const cached = readJson<PredictionsCache>(PREDICTIONS_CACHE_KEY);
-  if (cached && cached.key === key && Date.now() - cached.at < settings().refreshSec * 1000 - CACHE_SLACK_MS) {
+  if (cached && cached.key === key && Date.now() - cached.at < REFRESH_MS - CACHE_SLACK_MS) {
     return Promise.resolve(cached);
   }
   return client.getRailPredictions(allCodes).then((response) => {
@@ -541,7 +537,7 @@ function departures(
       const dest = (train.DestinationName || train.Destination || "").trim();
       if (!dest || /^(no passenger|nopssngr|ss|train)$/i.test(dest)) continue;
 
-      const parsed = parsePrediction(train, updatedS, prefs.horizonMin);
+      const parsed = parsePrediction(train, updatedS, HORIZON_MIN);
       if (!parsed) continue;
 
       const key = `${line}|${dest}`;
@@ -629,15 +625,11 @@ function alertInstances(
   stations: GroupedStation[],
   incidents: api.RailIncident[],
   nowS: number,
-  prefs: Settings,
 ): Array<Record<string, unknown>> {
-  if (prefs.alerts === "none") return [];
-
   const instances: Array<{ order: [number, number, number]; data: Record<string, unknown> }> = [];
   for (const incident of incidents) {
     const type = (incident.IncidentType || "Alert").trim();
     const planned = type.toLowerCase() !== "delay";
-    if (prefs.alerts === "delays" && planned) continue;
 
     const affected = parseAffectedLines(incident.LinesAffected);
     if (!affected.length) continue;
@@ -773,11 +765,6 @@ Pebble.registerSourceHandler((request, respond) => {
     return;
   }
 
-  if (item === "alert" && settings().alerts === "none") {
-    respond.data({ instances: [] });
-    return;
-  }
-
   if (item === "departures") {
     Pebble.subscribeSource(UNITS);
   }
@@ -800,7 +787,6 @@ Pebble.registerSourceHandler((request, respond) => {
                 stations,
                 incidents.railIncidents,
                 Math.floor(Date.now() / 1000),
-                prefs,
               ),
             });
           });
@@ -846,7 +832,7 @@ Pebble.registerSourceHandler((request, respond) => {
               locating,
             );
             respond.data({
-              validUntilMs: Date.now() + prefs.refreshSec * 1000,
+              validUntilMs: Date.now() + REFRESH_MS,
               instances,
             });
             if (locating) {

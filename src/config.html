@@ -27,39 +27,12 @@
     </select>
   </label>
   <label>
-    <span>Refresh times while the app is open<span class="hint">Less often uses less data</span></span>
-    <select id="refreshSec">
-      <option value="30">Every 30 s</option>
-      <option value="60">Every minute</option>
-      <option value="120">Every 2 min</option>
-      <option value="300">Every 5 min</option>
-    </select>
-  </label>
-  <label>
-    <span>Show trains up to</span>
-    <select id="horizonMin">
-      <option value="15">15 min ahead</option>
-      <option value="20">20 min ahead</option>
-      <option value="30">30 min ahead</option>
-      <option value="45">45 min ahead</option>
-      <option value="60">60 min ahead</option>
-    </select>
-  </label>
-  <label>
     <span>Walking speed<span class="hint">For walk times, and which trains you can make</span></span>
     <select id="walkMPerMin">
       <option value="65">Relaxed (2.4 mph, 3.9 km/h)</option>
       <option value="80">Average (3 mph, 4.8 km/h)</option>
       <option value="95">Brisk (3.5 mph, 5.7 km/h)</option>
       <option value="110">Fast (4.1 mph, 6.6 km/h)</option>
-    </select>
-  </label>
-  <label>
-    <span>Service alerts<span class="hint">For the lines at nearby stations</span></span>
-    <select id="alerts">
-      <option value="all">Delays and advisories</option>
-      <option value="delays">Delays only</option>
-      <option value="none">None</option>
     </select>
   </label>
   <label>
@@ -77,30 +50,21 @@
 
   function show(settings) {
     $('missedTrains').value = settings.missedTrains;
-    $('refreshSec').value = String(settings.refreshSec);
-    $('horizonMin').value = String(settings.horizonMin);
     $('walkMPerMin').value = String(settings.walkMPerMin);
-    $('alerts').value = settings.alerts;
     $('textSize').value = settings.textSize;
-    $('status').textContent = 'Changes apply straight away.';
+    $('status').textContent = 'Changes apply immediately';
   }
 
   function save() {
     Pebble.sendMessage('plugin', { type: 'set', settings: {
       missedTrains: $('missedTrains').value,
-      refreshSec: Number($('refreshSec').value),
-      horizonMin: Number($('horizonMin').value),
       walkMPerMin: Number($('walkMPerMin').value),
-      alerts: $('alerts').value,
       textSize: $('textSize').value,
     } }).then(function (reply) { show(reply.settings); });
   }
 
   $('missedTrains').onchange = save;
-  $('refreshSec').onchange = save;
-  $('horizonMin').onchange = save;
   $('walkMPerMin').onchange = save;
-  $('alerts').onchange = save;
   $('textSize').onchange = save;
 
   Pebble.addEventListener('ready', function (event) {

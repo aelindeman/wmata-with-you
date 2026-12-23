@@ -154,7 +154,7 @@ function load(responses, coords, storage = new Map(), distanceUnit = null) {
   };
 
   vm.createContext(context);
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '../src/plugin/index.js'), 'utf8'), context);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "../src/plugin/index.js"), "utf8"), context);
 
   const read = (request) =>
     new Promise((resolve) =>
@@ -195,7 +195,7 @@ test('departures grouped by station, line and destination, nearest station first
 
   assert.deepEqual(rows, [
     ['Metro Center', 'OR', 'Vienna', 'ARR', 'ARR|8'],
-    ['Metro Center', 'RD', 'Shady Grove', 'BRD,5 min', 'BRD|8,5 min|6'],
+    ['Metro Center', 'RD', 'Shady Grove', 'BRD,5 min,45 min', 'BRD|8,5 min|6,45 min|8'],
     ['Metro Center', 'RD', 'Glenmont', 'DLY', 'DLY|'],
     ['Gallery Pl-Chinatown', 'RD', 'Glenmont', '3 min', '3 min|8'],
   ]);
@@ -254,17 +254,18 @@ test('missing location and unsupported source return expected errors', async () 
   assert.equal((await load({}, METRO_CENTER)({ category: 'transit', item: 'stops' })).code, 'INVALID_REQUEST');
 });
 
-test('directory and predictions are cached and settings control refresh and units', async () => {
-  const storage = new Map([['settings', JSON.stringify({ horizonMin: 15, walkMPerMin: 40 })]]);
+test('directory and predictions are cached and fixed horizon/refresh ignore removed settings', async () => {
+  const storage = new Map([['settings', JSON.stringify({ horizonMin: 15, refreshSec: 1, walkMPerMin: 40 })]]);
   const trains = [
     { LocationCode: 'A01', Line: 'RD', DestinationName: 'Shady Grove', Min: '4', Car: '8' },
-    { LocationCode: 'A01', Line: 'RD', DestinationName: 'Shady Grove', Min: '20', Car: '8' },
+    { LocationCode: 'A01', Line: 'RD', DestinationName: 'Shady Grove', Min: '55', Car: '8' },
+    { LocationCode: 'A01', Line: 'RD', DestinationName: 'Shady Grove', Min: '65', Car: '8' },
   ];
   // ~260 m east of Metro Center entrance, >150 m from platform.
   const slightlyAway = { latitude: 38.8983, longitude: -77.0248 };
   const read1 = load({ trains }, slightlyAway, storage, 'km');
   const first = await read1({ category: 'transit', item: 'departures' });
-  assert.deepEqual(first.instances[0].properties.departures.series.shortText.values, ['4 min']);
+  assert.deepEqual(first.instances[0].properties.departures.series.shortText.values, ['4 min', '55 min']);
   assert.equal(first.instances[0].properties.distance.shortText.text, '260 m');
   assert.ok(first.instances[0].properties.walk_time.numericValue.value > 0);
   const initialFetches = fetchedUrls.length;
@@ -274,19 +275,15 @@ test('directory and predictions are cached and settings control refresh and unit
   await read2({ category: 'transit', item: 'departures' });
   assert.equal(fetchedUrls.length, 0, 'directory and predictions should come from cache');
 
-  const updated = await read2.config({ type: 'set', settings: { refreshSec: 1, bogus: 99 } });
-  assert.equal(updated.settings.refreshSec, 1);
+  const updated = await read2.config({ type: 'set', settings: { refreshSec: 1, horizonMin: 15, alerts: 'none', bogus: 99 } });
+  assert.equal(updated.settings.refreshSec, undefined);
+  assert.equal(updated.settings.horizonMin, undefined);
+  assert.equal(updated.settings.alerts, undefined);
   assert.equal(updated.settings.bogus, undefined);
-  await read2({ category: 'transit', item: 'departures' });
-  assert.equal(
-    fetchedUrls.filter((u) => u.includes('/GetPrediction/')).length,
-    1,
-    'predictions should refetch while directory stays cached',
-  );
   assert.equal(fetchedUrls.filter((u) => u.includes('/jStations')).length, 0);
 });
 
-test('alerts filter by nearby lines, sort delays before advisories, and obey settings', async () => {
+test('alerts filter by nearby lines, sort delays before advisories, and always include both', async () => {
   const railIncidents = [
     {
       IncidentID: 'adv-1',
@@ -318,13 +315,10 @@ test('alerts filter by nearby lines, sort delays before advisories, and obey set
   assert.equal(instances[0].properties.routes.shortText.text, 'RD');
   assert.ok(instances.some((i) => i.properties.title.longText.text === 'Alert' && i.properties.planned.boolean.value === true));
 
-  await read.config({ type: 'set', settings: { alerts: 'delays' } });
-  const delaysOnly = await read({ category: 'transit', item: 'alert' });
-  assert.ok(delaysOnly.instances.every((i) => i.properties.planned.boolean.value === false));
-
+  // Stale saved alert settings should still return both delays and advisories.
   await read.config({ type: 'set', settings: { alerts: 'none' } });
-  const none = await read({ category: 'transit', item: 'alert' });
-  assert.deepEqual(none.instances, []);
+  const afterStale = await read({ category: 'transit', item: 'alert' });
+  assert.equal(afterStale.instances.length, instances.length);
 });
 
 test('station_info returns today hours, entrances without Maps URLs, and station-specific elevator/escalator outages', async () => {
