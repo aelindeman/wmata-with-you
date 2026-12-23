@@ -14,8 +14,9 @@ description = "Install the Pebble SDK if not already active"
 run = "pebble sdk include-path basalt >/dev/null 2>&1 || pebble sdk install latest"
 
 [tasks.build-plugin]
-description = "Bundle the JS plugin with WMATA_API_KEY from fnox"
+description = "Bundle the JS plugin"
 run = "fnox exec -- node scripts/build-plugin.mjs"
+outputs = ["src/plugin/index.js"]
 
 [tasks.test]
 description = "Run plugin unit tests"
@@ -23,5 +24,5 @@ run = "yarn test"
 
 [tasks.build]
 description = "Build the plugin and package the .pbw watchapp"
-depends = ["install-pebble-sdk"]
+depends = ["install-pebble-sdk", "build-plugin"]
 run = "fnox exec -- yarn build"

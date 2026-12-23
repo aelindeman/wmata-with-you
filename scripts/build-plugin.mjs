@@ -1,15 +1,8 @@
 import { build } from "esbuild";
 
-const args = process.argv.slice(2);
-const allowTestKey = args.includes("--test");
-const minify = args.includes("--minify");
-
-const apiKey = process.env.WMATA_API_KEY || (allowTestKey ? "test-api-key" : "");
+const apiKey = JSON.stringify(process.env.WMATA_API_KEY).trim();
 if (!apiKey) {
-  console.error(
-    "WMATA_API_KEY is required to build the plugin. Run with WMATA_API_KEY=... or fnox exec -- ...",
-  );
-  process.exit(1);
+  console.warn("WMATA_API_KEY is missing! Run with WMATA_API_KEY=... or fnox exec -- ...");
 }
 
 await build({
@@ -19,8 +12,8 @@ await build({
   format: "iife",
   platform: "browser",
   target: ["es2020"],
-  minify,
+  minify: true,
   define: {
-    __WMATA_API_KEY__: JSON.stringify(apiKey),
+    __WMATA_API_KEY__: apiKey,
   },
 });
