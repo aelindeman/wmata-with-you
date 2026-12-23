@@ -92,7 +92,7 @@ function messages() {
     if (!mins.length) return;
     rows.push({
       STATION: text(p.station, 'longText'),
-      DETAIL: walk ? text(p.walk_time, 'shortText') + ' walk · ' + text(p.distance, 'shortText') : 'In the station',
+      DETAIL: walk ? text(p.walk_time, 'shortText') + ' walk · ' + text(p.distance, 'shortText') : 'You are here',
       WALK: mode === 'bracket' ? walk : 0,
       ROUTE: text(p.route, 'shortText'),
       DIR: text(p.direction, 'longText'),
@@ -189,7 +189,7 @@ function headerSubtitle(firstEta, firstCars) {
  *   T\t<eta>\t<cars label>
  *   E\t<short outage>\t<long outage>
  *   H\tHours\t<hours>
- *   M\t<entrance name>\t<google maps url>
+ *   M\t<entrance name>
  */
 function detailMessage(key) {
   var nowS = Date.now() / 1000;
@@ -236,12 +236,10 @@ function detailMessage(key) {
     if (hours) extraLines.push('H\tHours\t' + fit(hours, 180) + '\n');
     var entrances = ip.entrances && ip.entrances.series;
     var entranceNames = entrances && entrances.shortText ? entrances.shortText.values : [];
-    var entranceUrls = entrances && entrances.longText ? entrances.longText.values : [];
     for (var m = 0; m < entranceNames.length; m++) {
       var eName = fit(sanitizeField(entranceNames[m]), 44);
-      var eUrl = sanitizeField(entranceUrls[m] || '');
-      if (eName && eUrl) {
-        extraLines.push('M\t' + eName + '\t' + eUrl + '\n');
+      if (eName) {
+        extraLines.push('M\t' + eName + '\n');
       }
     }
   }
@@ -327,20 +325,6 @@ Pebble.addEventListener('ready', function () {
 });
 
 Pebble.addEventListener('appmessage', function (e) {
-  if (e.payload.OPEN_URL) {
-    var url = String(e.payload.OPEN_URL);
-    try {
-      if (typeof Pebble.openUrl === 'function') {
-        var res = Pebble.openUrl(url);
-        if (res && typeof res.catch === 'function') res.catch(function () {});
-      } else if (typeof Pebble.openURL === 'function') {
-        Pebble.openURL(url);
-      }
-    } catch (err) {
-      console.log('openURL failed: ' + err);
-    }
-    return;
-  }
   if (e.payload.DETAIL === undefined) return;
   queues.detail = [detailMessage(e.payload.DETAIL)];
   sendNext();

@@ -50,7 +50,6 @@
       "LOCATING",
       "DETAIL",
       "DETAIL_LIST",
-      "OPEN_URL",
       "A_INDEX",
       "A_TOTAL",
       "A_STATION",
@@ -117,7 +116,7 @@
             "name": ["longText"],
             "station": ["longText"],
             "station_codes": ["shortText"],
-            "entrances": ["series.shortText", "series.longText"],
+            "entrances": ["series.shortText"],
             "hours": ["longText"],
             "outages": ["series.shortText", "series.longText"]
           },

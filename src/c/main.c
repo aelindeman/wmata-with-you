@@ -539,7 +539,7 @@ static void prv_step_menu(MenuLayer *menu, MenuIndex last, ClickRecognizerRef re
 static void prv_draw_location_icon(GContext *ctx, GPoint origin, GColor ink, GColor paper);
 
 typedef struct {
-  char kind; // 'T' train, 'E' elevator/escalator outage, 'H' hours, 'M' station entrance (maps URL)
+  char kind; // 'T' train, 'E' elevator/escalator outage, 'H' hours, 'M' station entrance
   char left[48];
   char right[200];
 } DetailItem;
@@ -675,13 +675,6 @@ static void prv_detail_select(ClickRecognizerRef recognizer, void *context) {
       char title[sizeof(s_text_title)];
       snprintf(title, sizeof(title), "%s", s_detail_row.station);
       prv_show_text(title, item->right);
-    } else if (item->kind == 'M' && item->right[0]) {
-      DictionaryIterator *iter;
-      if (app_message_outbox_begin(&iter) == APP_MSG_OK) {
-        dict_write_cstring(iter, MESSAGE_KEY_OPEN_URL, item->right);
-        app_message_outbox_send();
-        vibes_short_pulse();
-      }
     }
   }
 }

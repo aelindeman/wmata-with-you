@@ -327,7 +327,7 @@ test('alerts filter by nearby lines, sort delays before advisories, and obey set
   assert.deepEqual(none.instances, []);
 });
 
-test('station_info returns today hours, entrances with Maps URLs, and station-specific elevator/escalator outages', async () => {
+test('station_info returns today hours, entrances without Maps URLs, and station-specific elevator/escalator outages', async () => {
   const elevatorIncidents = [
     {
       UnitName: 'A01N01',
@@ -358,10 +358,7 @@ test('station_info returns today hours, entrances with Maps URLs, and station-sp
     'G & 12th St NW',
     'F & 11th St NW',
   ]);
-  assert.deepEqual(mc.properties.entrances.series.longText.values, [
-    'https://www.google.com/maps/search/?api=1&query=38.8983,-77.0278',
-    'https://www.google.com/maps/search/?api=1&query=38.8973,-77.0285',
-  ]);
+  assert.equal(mc.properties.entrances.series.longText, undefined);
   assert.match(mc.properties.hours.longText.text, /Opens \d+:\d{2} AM · Last 12:11 AM|Opens \d+:\d{2} AM · Last 1:05 AM/);
   assert.deepEqual(
     mc.properties.outages.series.shortText.values,

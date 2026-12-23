@@ -760,11 +760,6 @@ function stationInfoInstances(
         entrances: {
           series: {
             shortText: { values: station.entrances.map((e) => e.name) },
-            longText: {
-              values: station.entrances.map(
-                (e) => `https://www.google.com/maps/search/?api=1&query=${e.lat},${e.lon}`,
-              ),
-            },
           },
         },
         hours: { longText: shortText(todayHoursText(directory, station, nowDate)) },
