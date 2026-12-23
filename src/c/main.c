@@ -334,16 +334,16 @@ static void prv_draw_alert_mark(GContext *ctx, GPoint center, uint8_t kind) {
 #endif
   } else if (kind == ALERT_PLANNED) {
     graphics_context_set_fill_color(ctx, PBL_IF_COLOR_ELSE(GColorChromeYellow, GColorBlack));
-    graphics_fill_rect(ctx, square, 2, GCornersAll);
+    graphics_fill_rect(ctx, square, 0, GCornersAll);
     text = PBL_IF_COLOR_ELSE(GColorBlack, GColorWhite);
 #if !defined(PBL_COLOR)
-    graphics_draw_round_rect(ctx, square, 2);
+    graphics_draw_rect(ctx, square);
 #endif
   } else {
     graphics_context_set_fill_color(ctx, GColorWhite);
-    graphics_fill_rect(ctx, square, 2, GCornersAll);
+    graphics_fill_rect(ctx, square, 0, GCornersAll);
     graphics_context_set_stroke_color(ctx, GColorBlack);
-    graphics_draw_round_rect(ctx, square, 2);
+    graphics_draw_rect(ctx, square);
     text = GColorBlack;
   }
   graphics_context_set_text_color(ctx, text);
