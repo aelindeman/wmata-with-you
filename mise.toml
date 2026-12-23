@@ -15,14 +15,42 @@ run = "pebble sdk include-path basalt >/dev/null 2>&1 || pebble sdk install late
 
 [tasks.build-plugin]
 description = "Bundle the JS plugin"
-run = "fnox exec -- node scripts/build-plugin.mjs"
+run = "fnox exec -- yarn run build:plugin"
 outputs = ["src/plugin/index.js"]
 
 [tasks.test]
 description = "Run plugin unit tests"
+depends = ["build-plugin"]
 run = "yarn test"
 
 [tasks.build]
 description = "Build the plugin and package the .pbw watchapp"
 depends = ["install-pebble-sdk", "build-plugin"]
-run = "fnox exec -- yarn build"
+run = "fnox exec -- yarn run build"
+sources = ["package.json", "resources", "scripts", "src"]
+outputs = ["build"]
+
+[tasks.emulator]
+depends = ["build"]
+usage = '''
+arg "<platform>" default="gabbro" help="Pebble SDK platform to emulate"
+'''
+run = [
+  "pebble emu-set-location 38.898 -77.021 --emulator ${usage_platform}",
+  "pebble install --platform ${usage_platform} --emulator ${usage_platform} --pypkjs --logs",
+]
+
+[tasks.sideload]
+depends = ["build"]
+usage = '''
+flag "--cloudpebble" conflicts="phone"
+flag "--phone <ip>" conflicts="cloudpebble"
+group "how" required=#true {
+  flag "--cloudpebble"
+  flag "--phone"
+}
+'''
+run = "pebble install ${usage_cloudpebble:+--cloudpebble} ${usage_phone:+--phone ${usage_phone}}"
+
+[tasks.clean]
+run = "rm -rf build/ src/plugin/index.js"

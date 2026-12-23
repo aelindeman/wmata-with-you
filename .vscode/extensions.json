@@ -1,5 +1,7 @@
 {
   "recommendations": [
     "dprint.dprint",
+    "hbenl.vscode-test-explorer",
+    "hbenl.vscode-mocha-test-adapter"
   ]
 }

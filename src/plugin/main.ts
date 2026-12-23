@@ -1,12 +1,4 @@
-import {
-  createWmataClient,
-  type ElevatorIncident,
-  type RailIncident,
-  type RailPrediction,
-  type RailStation,
-  type RailStationTimes,
-  type StationDaySchedule,
-} from "@aelindeman/wmata-api";
+import * as api from "@aelindeman/wmata-api";
 
 declare const __WMATA_API_KEY__: string;
 
@@ -57,7 +49,7 @@ const AT_STATION_M = 150;
 const ENTRANCE_TO_PLATFORM_MIN = 2; // stairs, escalators, and fare gates
 const VALID_LINES = new Set(["RD", "OR", "YL", "GR", "BL", "SV"]);
 const WEEKDAYS: Array<keyof Pick<
-  RailStationTimes,
+  api.RailStationTimes,
   "Sunday" | "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday"
 >> = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -131,13 +123,13 @@ interface GroupedStation {
 interface PredictionsCache {
   key: string;
   at: number;
-  trains: RailPrediction[];
+  trains: api.RailPrediction[];
 }
 
 interface IncidentsCache {
   at: number;
-  railIncidents: RailIncident[];
-  elevatorIncidents: ElevatorIncident[];
+  railIncidents: api.RailIncident[];
+  elevatorIncidents: api.ElevatorIncident[];
 }
 
 interface ParsedTrain {
@@ -154,7 +146,7 @@ interface Fix {
   at: number;
 }
 
-const client = createWmataClient({
+const client = api.createWmataClient({
   apiKey: __WMATA_API_KEY__,
   fetch,
 });
@@ -186,7 +178,7 @@ function distanceM(lat1: number, lon1: number, lat2: number, lon2: number): numb
   return 6371000 * 2 * Math.asin(Math.sqrt(a));
 }
 
-function extractLines(station: RailStation): string[] {
+function extractLines(station: api.RailStation): string[] {
   const raw = [station.LineCode1, station.LineCode2, station.LineCode3, station.LineCode4];
   const lines: string[] = [];
   for (const code of raw) {
@@ -209,7 +201,7 @@ function toServiceMinutes(hhmm: string): number {
   return h * 60 + m;
 }
 
-function latestLastTrain(day?: StationDaySchedule): string {
+function latestLastTrain(day?: api.StationDaySchedule): string {
   if (!day || !Array.isArray(day.LastTrains) || !day.LastTrains.length) return "";
   let best = "";
   let bestMin = -1;
@@ -492,7 +484,7 @@ function incidentsFor(maxAgeMs: number): Promise<IncidentsCache> {
   });
 }
 
-function parsePrediction(train: RailPrediction, updatedS: number, horizonMin: number): ParsedTrain | null {
+function parsePrediction(train: api.RailPrediction, updatedS: number, horizonMin: number): ParsedTrain | null {
   const minRaw = train.Min ? String(train.Min).trim().toUpperCase() : "";
   if (!minRaw || minRaw === "---") return null;
 
@@ -522,7 +514,7 @@ function trainOrderValue(t: ParsedTrain): number {
 
 function departures(
   stations: GroupedStation[],
-  trains: RailPrediction[],
+  trains: api.RailPrediction[],
   updatedS: number,
   prefs: Settings,
   unit: string,
@@ -635,7 +627,7 @@ function parseTimestampSec(raw: string | undefined, fallbackS: number): number {
 
 function alertInstances(
   stations: GroupedStation[],
-  incidents: RailIncident[],
+  incidents: api.RailIncident[],
   nowS: number,
   prefs: Settings,
 ): Array<Record<string, unknown>> {
@@ -726,7 +718,7 @@ function todayHoursText(directory: Directory, station: GroupedStation, nowDate: 
 function stationInfoInstances(
   directory: Directory,
   stations: GroupedStation[],
-  elevatorIncidents: ElevatorIncident[],
+  elevatorIncidents: api.ElevatorIncident[],
   nowDate: Date,
 ): Array<Record<string, unknown>> {
   return stations.map((station) => {

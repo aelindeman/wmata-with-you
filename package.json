@@ -1,22 +1,22 @@
 {
-  "name": "wmata-pebble",
+  "name": "wmata-with-you",
   "author": "Alex Lindeman",
-  "version": "0.1.0",
-  "keywords": ["pebble-app"],
+  "version": "3.0.0",
   "private": true,
   "license": "Apache-2.0",
   "scripts": {
+    "build": "$npm_execpath run build:plugin && python3 scripts/pack-plugin-pbw.py .",
     "build:plugin": "node scripts/build-plugin.mjs",
-    "test": "node scripts/build-plugin.mjs --test && node --test test/*.test.cjs",
-    "build": "node scripts/build-plugin.mjs && python3 scripts/pack-plugin-pbw.py ."
+    "test": "$npm_execpath run build:plugin && mocha 'test/**/*'"
   },
   "devDependencies": {
     "@aelindeman/wmata-api": "file:../wmata-api",
-    "esbuild": "^0.25.0"
+    "esbuild": "^0.25.0",
+    "mocha": "^12.0.0"
   },
   "pebble": {
-    "displayName": "DC Metro",
-    "uuid": "2fdcdb71-d13c-4dbf-9063-bc41e5424327",
+    "displayName": "WMATA With You",
+    "uuid": "59b60dc7-51ff-46af-90f8-5d63c3237487",
     "sdkVersion": "3",
     "manifestVersion": 2,
     "enableMultiJS": true,

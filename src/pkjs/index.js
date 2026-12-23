@@ -1,4 +1,4 @@
-var PLUGIN_UUID = '2fdcdb71-d13c-4dbf-9063-bc41e5424327';
+var PLUGIN_UUID = '59b60dc7-51ff-46af-90f8-5d63c3237487';
 var REDRAW_MS = 30 * 1000;
 var MAX_TIMES = 3;
 

@@ -5,7 +5,6 @@
 #define MAX_OPTIONS 16
 static bool s_large; // the bigger fonts and rows
 #define BULLET_RADIUS (s_large ? 20 : 16)
-#define POSITION_W (s_large ? 16 : 12)
 #define TEXT_GAP (s_large ? 10 : 8)
 #define TIMES_FONT (s_large ? FONT_KEY_GOTHIC_28_BOLD : FONT_KEY_GOTHIC_24_BOLD)
 #define TIMES_Y (s_large ? -6 : -4)
@@ -388,19 +387,12 @@ static void prv_draw_bullet(GContext *ctx, GPoint center, int radius, const char
                      GTextOverflowModeFill, GTextAlignmentCenter, NULL);
 }
 
-static void prv_draw_train(GContext *ctx, const Layer *cell, const Row *row, int position) {
+static void prv_draw_train(GContext *ctx, const Layer *cell, const Row *row) {
   GRect bounds = grect_inset(layer_get_bounds(cell), GEdgeInsets(0, PBL_IF_ROUND_ELSE(24, 4)));
   bool highlighted = menu_cell_layer_is_highlighted(cell);
   GColor text_color = highlighted ? GColorWhite : GColorBlack;
 
-  char number[8];
-  snprintf(number, sizeof(number), "%d", position);
-  graphics_context_set_text_color(ctx, text_color);
-  graphics_draw_text(ctx, number, fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD),
-                     GRect(bounds.origin.x, bounds.origin.y + bounds.size.h / 2 - 12, POSITION_W, 22),
-                     GTextOverflowModeFill, GTextAlignmentLeft, NULL);
-
-  GPoint center = GPoint(bounds.origin.x + POSITION_W + BULLET_RADIUS, bounds.origin.y + bounds.size.h / 2);
+  GPoint center = GPoint(bounds.origin.x + BULLET_RADIUS, bounds.origin.y + bounds.size.h / 2);
   prv_draw_bullet(ctx, center, BULLET_RADIUS, row->route, text_color);
   const Alert *alert = prv_line_alert(row->route);
   if (alert) {
@@ -1115,7 +1107,7 @@ static void prv_draw_row(GContext *ctx, const Layer *cell, MenuIndex *index, voi
     menu_cell_basic_draw(ctx, cell, "No trains", "for these filters", NULL);
     return;
   }
-  prv_draw_train(ctx, cell, s_shown[index->row - FIXED_ROWS], index->row - FIXED_ROWS + 1);
+  prv_draw_train(ctx, cell, s_shown[index->row - FIXED_ROWS]);
 }
 
 static void prv_select(MenuLayer *menu, MenuIndex *index, void *context) {
